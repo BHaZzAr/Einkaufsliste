@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unser Einkauf</title>
+<meta name="claude:search" content="Gemeinsame Einkaufsliste für Lidl, Edeka, Rewe und dm, die zwei Personen gleichzeitig im Laden abhaken. Artikel werden nach Laden und Regal sortiert, regelmäßig gekaufte Produkte landen von selbst auf der nächsten Liste oder werden vorgeschlagen. Farbiger Kopf in der Farbe des Ladens, große Zeilen zum Antippen. Auch: Einkaufszettel, shared grocery list, shopping checklist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12161a);--ink:light-dark(#15191d,#f1f3f4);--soft:light-dark(#5b646c,#a7b0b8);--line:light-dark(#e3e6e8,#2b3238);--fill:light-dark(#f2f4f5,#1d2329);
+--band:#0b6b43;--on:#fff;--acc:light-dark(#0b6b43,#4fd097);--onacc:light-dark(#fff,#0c1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-s=lidl]{--band:#0050aa;--on:#fff;--acc:light-dark(#0050aa,#7db8ff)}
+[data-s=edeka]{--band:#ffe000;--on:#10316b;--acc:light-dark(#1b4c9c,#ffe000)}
+[data-s=rewe]{--band:#c8102e;--on:#fff;--acc:light-dark(#c8102e,#ff8593)}
+[data-s=dm]{--band:#2b1f63;--on:#fff;--acc:light-dark(#4a36a8,#b9a9ff)}
+[data-s=any]{--acc:light-dark(#0b6b43,#4fd097)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header :focus-visible{outline-color:var(--on)}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+header{background:var(--band);color:var(--on);padding:10px 0 0}
+.top{display:flex;align-items:center;gap:8px;min-height:36px;--claude-color:var(--on);--claude-background:transparent}
+h1{font-size:18px;font-weight:600;margin:0;flex:1}
+.count{display:flex;align-items:baseline;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
+.count b{font-size:46px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.count span{font-size:17px;font-weight:500}
+.bar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--on) 25%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--on);transition:width .3s}
+#stores{display:flex;gap:5px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+#stores button{flex:1 0 auto;min-height:44px;padding:0 9px;border-radius:22px;font-weight:600;background:color-mix(in srgb,var(--on) 14%,transparent);color:var(--on)}
+#stores button[aria-pressed=true]{background:var(--on);color:var(--band)}
+#stores small{font-size:14px;font-weight:500;margin-left:3px}
+@media(min-width:600px){#stores button{flex:none;padding:0 16px}}
+nav{display:flex;border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:22px;width:100%}
+nav button{min-height:48px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+main{padding-block:14px 110px}
+#addf{display:flex;gap:8px;margin:0}
+#add{flex:1;height:50px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg)}
+#add:focus{border-color:var(--acc);outline:0}
+.pri{background:var(--acc);color:var(--onacc);font-weight:600;border-radius:14px;min-height:50px;padding:0 18px}
+.sec{background:var(--fill);font-weight:600;border-radius:14px;min-height:46px;padding:0 16px}
+.txt{color:var(--acc);font-weight:600;min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.chips button{min-height:44px;padding:4px 14px;border-radius:12px;background:var(--fill);font-weight:500;text-align:start}
+.chips small{display:block;font-size:13px;color:var(--soft);font-weight:400}
+h2{font-size:21px;font-weight:800;line-height:1.15;margin:28px 0 4px;color:var(--acc)}
+h2+p{margin:0 0 6px;color:var(--soft);font-size:15px}
+h3{font-size:14px;font-weight:600;color:var(--soft);margin:14px 0 0}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.chk{flex:1;display:flex;align-items:center;gap:14px;min-height:56px;text-align:start;padding:8px 0}
+.chk>i{flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--acc);display:grid;place-items:center}
+.chk>i svg{width:16px;stroke:var(--onacc);opacity:0}
+.done .chk>i{background:var(--acc)}.done .chk>i svg{opacity:1}
+.chk b{font-weight:500;font-size:18px;overflow-wrap:anywhere;display:block}
+.done .chk b{text-decoration:line-through;color:var(--soft)}
+.chk small,.row small{color:var(--soft);font-size:14px;display:block}
+.qty{flex:none;margin-left:auto;font-weight:600;background:var(--fill);border-radius:8px;padding:2px 9px;font-size:15px}
+.more{flex:none;width:44px;color:var(--soft);font-size:22px;font-weight:800}
+.row{flex:1;padding:9px 0}.row b{font-weight:500;overflow-wrap:anywhere}
+.star{flex:none;width:48px;display:grid;place-items:center}
+.star svg{width:26px;fill:none;stroke:var(--soft);stroke-width:1.8}.star[aria-pressed=true] svg{fill:#ffc400;stroke:#c08a00}
+.plus{flex:none;align-self:center;min-height:44px;min-width:64px;font-weight:600;color:var(--acc)}
+.empty{padding:34px 0 10px;max-width:46ch}.empty h2{margin:0 0 8px;font-size:28px;color:var(--ink)}.empty p{margin:0 0 16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.finish{margin-top:22px;width:100%}
+#net{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fff1c2,#4a3a07);font-size:15px}
+#toast{position:fixed;inset:auto 16px 20px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:12px;min-height:52px;z-index:5}
+#toast span{flex:1}#toast button{min-height:44px;padding:0 12px;font-weight:800;text-decoration:underline}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 12px;color:var(--ink)}
+dialog label{display:block;font-weight:600;font-size:15px;margin-top:14px}
+dialog input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);margin-top:4px;font-weight:400;font-size:16px}
+textarea{height:210px;resize:vertical}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+details{border-bottom:1px solid var(--line)}summary{min-height:56px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600}summary span{margin-left:auto;color:var(--soft);font-weight:400}
+details p{margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-s="all">
+<header><div class="w">
+  <div class="top"><h1>Unser Einkauf</h1><claude-people></claude-people><claude-share></claude-share></div>
+  <div class="count"><b id="cn">0</b><span id="ct">noch zu holen</span></div>
+  <div class="bar"><i id="cb"></i></div>
+  <div id="stores"></div>
+</div></header>
+<nav><div class="w" role="tablist">
+  <button role="tab" data-tab="list">Liste</button><button role="tab" data-tab="sug">Vorschläge</button><button role="tab" data-tab="past">Einkäufe</button>
+</div></nav>
+<main class="w">
+  <form id="addf"><input id="add" placeholder="Was fehlt? Z. B. 2 Gurken, Milch" aria-label="Artikel hinzufügen" autocomplete="off" enterkeyhint="done"><button class="pri">Dazu</button></form>
+  <div class="chips" id="ac"></div>
+  <div id="net" role="status" hidden></div>
+  <div id="view"><p>Liste wird geladen …</p></div>
+</main>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+
+<dialog id="ed"><form method="dialog" id="edf"><h2 tabindex="-1" autofocus style="outline:0">Artikel ändern</h2>
+  <label for="e-n">Name</label><input id="e-n" required>
+  <label for="e-q">Menge</label><input id="e-q" placeholder="z. B. 2 oder 500 g">
+  <label for="e-s">Laden</label><select id="e-s"></select>
+  <label for="e-c">Regal</label><select id="e-c"></select>
+  <label class="ck"><input type="checkbox" id="e-a">Immer auf die nächste Liste setzen</label>
+  <div class="btns"><button class="pri" value="ok">Speichern</button><button class="sec" type="button" id="e-d">Löschen</button><button class="sec" type="button" data-close>Abbrechen</button></div>
+</form></dialog>
+
+<dialog id="im"><form method="dialog" id="imf"><h2>Liste einfügen</h2>
+  <label for="i-t">Text aus der Notizen-App, ein Artikel pro Zeile. Steht „Lidl“ oder „Edeka“ in einer eigenen Zeile, gilt der Laden für alles darunter.</label><textarea id="i-t"></textarea>
+  <label class="ck"><input type="radio" name="i-m" id="i-now" checked>Auf die aktuelle Liste setzen</label>
+  <label class="ck"><input type="radio" name="i-m" id="i-old">Als früheren Einkauf merken, für bessere Vorschläge</label>
+  <div id="i-dw" hidden><label for="i-d">Wann war das ungefähr?</label><input type="date" id="i-d"></div>
+  <div class="btns"><button class="pri" value="ok">Einfügen</button><button class="sec" type="button" data-close>Abbrechen</button></div>
+</form></dialog>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body></html>

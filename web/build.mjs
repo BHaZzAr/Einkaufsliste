@@ -1,0 +1,40 @@
+// Baut die eigenständige App nach ../docs: node build.mjs
+import { build } from 'esbuild'; import fs from 'fs'; import { createHash } from 'crypto';
+const out = process.argv[2] || '../docs'; fs.mkdirSync(out, { recursive: true });
+let h = fs.readFileSync('../index.html', 'utf8');
+const r = (a, b) => { const n = h.replace(a, () => b); if (n === h) throw Error('nicht gefunden: ' + a); h = n; };
+r(/<meta name="claude:search"[^>]*>\n/, `<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b6b43">
+<meta name="apple-mobile-web-app-title" content="Einkauf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+`);
+r(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
+r('<style>\n', `<style>
+@font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+#share{min-height:44px;padding:0 14px;border-radius:22px;font-weight:600;background:color-mix(in srgb,var(--on) 14%,transparent)}
+#welcome{position:fixed;inset:0;z-index:9;overflow:auto;background:#0b6b43;color:#fff;--acc:#fff;padding:12vh 24px 24px}
+#welcome form{max-width:420px;margin:auto}#welcome h2{color:#fff;font-size:36px;margin:0 0 12px}#welcome p{color:#fff;margin:0 0 6px}
+#welcome label{display:block;font-weight:600;margin:20px 0 6px}#welcome input{width:100%;height:52px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#15191d}
+#welcome .pri{margin-top:20px;width:100%;background:#ffe000;color:#10316b}
+`);
+r('<claude-people></claude-people><claude-share></claude-share>', '<button id="share">Einladen</button>');
+r('<dialog id="ed">', `<div id="welcome" hidden><form id="wf"><h2>Unser Einkauf</h2><p>Eine Liste für euch beide, live auf beiden Handys.</p>
+  <div id="w-lw"><label for="w-l">Einladungslink</label><input id="w-l" autocomplete="off" autocapitalize="off"><p id="w-e" role="alert" hidden>In diesem Text steckt kein gültiger Einladungslink.</p></div>
+  <label for="w-n">Dein Vorname</label><input id="w-n" required autocomplete="given-name" maxlength="30"><button class="pri">Zur Liste</button></form></div>
+
+<dialog id="ed">`);
+r('<script src="app.js"></script>', `<script src="config.js"></script>
+<script type="module" src="cloud.js"></script>
+<script>navigator.serviceWorker?.register('sw.js').catch(() => {})</script>`);
+fs.writeFileSync(out + '/index.html', h);
+for (const f of ['core.js', 'app.js']) fs.copyFileSync('../' + f, out + '/' + f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']) fs.copyFileSync(f, out + '/' + f);
+fs.copyFileSync(process.env.CONFIG || 'config.js', out + '/config.js');
+fs.copyFileSync('node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2', out + '/figtree.woff2');
+await build({ entryPoints: ['cloud.js'], bundle: true, minify: true, format: 'esm', target: 'safari16', outfile: out + '/cloud.js', supported: { 'top-level-await': true } });
+const v = createHash('sha256'); for (const f of fs.readdirSync(out).sort()) if (f !== 'sw.js') v.update(fs.readFileSync(out + '/' + f));
+fs.writeFileSync(out + '/sw.js', fs.readFileSync('sw.js', 'utf8').replace('__V__', v.digest('hex').slice(0, 10)));
+fs.writeFileSync(out + '/.nojekyll', '');
