@@ -8,8 +8,8 @@ r(/<meta name="claude:search"[^>]*>\n/, `<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b6b43">
 <meta name="apple-mobile-web-app-title" content="Einkauf">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
 `);
 r(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
 r('<style>\n', `<style>
