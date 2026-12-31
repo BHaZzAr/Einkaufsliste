@@ -103,7 +103,7 @@ details p{margin:0 0 8px}
 </head>
 <body>
 <header><div class="w">
-  <div class="top"><select id="area" aria-label="Wo kauft ihr ein?"></select><button id="cfg" aria-label="Orte und Läden ändern"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><span class="count" id="ct" role="status"></span><button id="share" aria-label="Einladen"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></button></div>
+  <div class="top"><select id="area" aria-label="Wo kauft ihr ein?"></select><button id="cfg" aria-label="Name, Orte und Läden ändern"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><span class="count" id="ct" role="status"></span><button id="share" aria-label="Einladen"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></button></div>
   <div class="bar"><i id="cb"></i></div>
   <div id="stores"></div>
 </div></header>
@@ -133,7 +133,9 @@ details p{margin:0 0 8px}
 
 <dialog id="left"><form method="dialog"><h2 id="l-h" tabindex="-1" autofocus style="outline:0"></h2><p id="l-p"></p><ul id="l-l"></ul><div class="btns" id="l-b"></div></form></dialog>
 
-<dialog id="pl"><form method="dialog" id="plf"><h2 tabindex="-1" autofocus style="outline:0">Orte und Läden</h2>
+<dialog id="pl"><form method="dialog" id="plf"><h2 tabindex="-1" autofocus style="outline:0">Einstellungen</h2>
+  <div id="p-me" hidden><label for="p-n">Dein Name</label><input id="p-n" autocomplete="given-name" maxlength="30"></div>
+  <label>Orte und Läden</label>
   <p>Die Läden stehen in der Reihenfolge, in der ihr sie besucht. Was im ersten fehlt, könnt ihr in den nächsten mitnehmen.</p>
   <div id="p-l"></div>
   <div class="btns"><button class="txt" type="button" data-parea>Ort hinzufügen</button></div>

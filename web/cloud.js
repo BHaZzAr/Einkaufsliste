@@ -24,7 +24,7 @@ async function welcome() {
   return { code, name };
 }
 
-const { code, name } = await welcome();
+let { code, name } = await welcome();
 const cfg = window.FIREBASE;
 const fs = initializeFirestore(initializeApp(cfg), { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true });
 if (cfg.emulator) connectFirestoreEmulator(fs, '127.0.0.1', cfg.emulator);
@@ -44,13 +44,14 @@ const db = {
 };
 let uid = mem.get('uid'); if (!uid) mem.set('uid', uid = crypto.randomUUID());
 let people = {}; const waiting = [];
-onSnapshot(collection(fs, ...root, 'people'), s => { people = Object.fromEntries(s.docs.map(d => [d.id, d.data().name])); waiting.splice(0).forEach(f => f()); }, () => {});
-if (mem.get('named') !== name) write(setDoc(ref('people/' + uid), { name })).then(() => mem.set('named', name), () => {});
+onSnapshot(collection(fs, ...root, 'people'), s => { people = Object.fromEntries(s.docs.map(d => [d.id, d.data().name])); waiting.splice(0).forEach(f => f()); dispatchEvent(new Event('people')); }, () => {});
+const tell = () => { const n = name; write(setDoc(ref('people/' + uid), { name: n })).then(() => mem.set('named', n), () => {}); };
+if (mem.get('named') !== name) tell();
 const user = {
   id: async () => uid, can: async () => null,
   profiles: async ids => { if (ids.some(i => !people[i])) await new Promise(ok => { waiting.push(ok); setTimeout(ok, 8000); }); return Object.fromEntries(ids.map(i => [i, { name: people[i] || '' }])); },
 };
-window.claude = { standalone: true, use: async n => ({ db, user })[n] ?? null };
+window.claude = { standalone: true, name: () => name, rename: n => { name = n; mem.set('name', n); tell(); }, use: async n => ({ db, user })[n] ?? null };
 
 $('share').onclick = async () => {
   const url = location.href.split('#')[0] + '#l-' + code;

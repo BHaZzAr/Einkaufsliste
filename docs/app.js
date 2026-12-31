@@ -359,13 +359,14 @@ document.addEventListener('keydown', e => {
 /* ---------- Orte bearbeiten ---------- */
 let plan = []; const uid = () => Math.random().toString(36).slice(2, 10);
 $('area').onchange = () => { const v = $('area').value; if (v !== '+') return setArea(v); $('area').value = area().id; openPl(); };
-function openPl() { plan = structuredClone(areas()); drawPl(); $('pl').showModal(); }
+function openPl() { const n = window.claude?.name; $('p-me').hidden = !n; $('p-n').value = n?.() || ''; plan = structuredClone(areas()); drawPl(); $('pl').showModal(); }
 $('cfg').onclick = openPl;
 function readPl() { plan.forEach((a, n) => { a.name = $('pa-' + n).value.trim(); a.shops.forEach((s, m) => { s.chain = $(`pc-${n}-${m}`).value; s.name = $(`pn-${n}-${m}`).value.trim(); }); }); }
 function drawPl() {
   $('p-l').innerHTML = plan.map((a, n) => `<fieldset><label for="pa-${n}">Ort</label><input id="pa-${n}" value="${esc(a.name)}" required maxlength="30">${a.shops.map((s, m) => `<div class="sh"><select id="pc-${n}-${m}" aria-label="Kette">${Object.entries(STORES).filter(([k]) => k !== 'any').map(([k, v]) => `<option value="${k}"${k === s.chain ? ' selected' : ''}>${v}</option>`).join('')}</select><input id="pn-${n}-${m}" value="${esc(s.name)}" placeholder="Name" aria-label="Eigener Name" maxlength="24"><button type="button" data-pup="${n}.${m}" aria-label="Nach oben"${m ? '' : ' disabled style="opacity:.25"'}>↑</button><button type="button" data-pdel="${n}.${m}" aria-label="Laden entfernen">×</button></div>`).join('')}<div class="btns"><button class="txt" type="button" data-padd="${n}">Laden hinzufügen</button>${plan.length > 1 ? `<button class="txt" type="button" data-pdel="${n}">Ort löschen</button>` : ''}</div></fieldset>`).join('');
 }
-$('plf').onsubmit = () => { readPl(); put('set', 'meta/places', { areas: plan }); if (!cur()) pick('all'); render(); };
+addEventListener('people', () => { names = {}; render(); });
+$('plf').onsubmit = () => { const n = $('p-n').value.trim(); if (n && n !== window.claude?.name?.()) window.claude.rename?.(n); readPl(); if (JSON.stringify(plan) !== JSON.stringify(areas())) put('set', 'meta/places', { areas: plan }); if (!cur()) pick('all'); render(); };
 
 function openEdit(k, draft) {
   const i = local('items').get(k); if (!i) return; editing = k;
