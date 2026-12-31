@@ -214,7 +214,7 @@ const inStore = i => { const c = cur(); return !c || (i.done ? (i.got || i.store
 let areaH = '';
 function head() {
   const all = [...local('items').values()], v = all.filter(inStore), open = v.filter(i => !i.done).length, c = cur(), ar = areas();
-  document.body.dataset.s = c?.chain || 'all';
+  
   $('cn').textContent = open;
   $('ct').textContent = (!c ? 'noch zu holen' : 'noch bei ' + label(c)) + (v.length > open ? `, ${v.length - open} im Wagen` : '');
   $('cb').style.width = v.length ? (v.length - open) / v.length * 100 + '%' : 0;
@@ -241,7 +241,7 @@ function listHTML(st) {
   if (!c) for (const s of new Set([...sh.map(x => x.chain), 'any', ...Object.keys(STORES)])) {
     const g = open.filter(e => e[1].store === s); if (!g.length) continue;
     const at = sh.find(x => x.chain === s), alt = !at && s !== 'any' && sh.find(x => SUPER.includes(x.chain));
-    h += `<section data-s="${s}"><h2>${STORES[s]}</h2>${alt ? `<p>Gibt es in ${esc(area().name)} nicht.</p><button class="txt" data-swap="${s}" data-to="${alt.chain}">Heute bei ${esc(STORES[alt.chain])} holen</button>` : ''}<ul>${sorted(g, at?.id || s, st).map(e => rowHTML(e, sub(e[1]))).join('')}</ul></section>`;
+    h += `<section><h2>${STORES[s]}</h2>${alt ? `<p>Gibt es in ${esc(area().name)} nicht.</p><button class="txt" data-swap="${s}" data-to="${alt.chain}">Heute bei ${esc(STORES[alt.chain])} holen</button>` : ''}<ul>${sorted(g, at?.id || s, st).map(e => rowHTML(e, sub(e[1]))).join('')}</ul></section>`;
   } else if (open.length) {
     const g = sorted(open, c.id, st); if (g.length < 2) sorting = false;
     if (g.length > 1) h += `<div class="tools"><button class="txt" data-sort>${sorting ? 'Fertig sortiert' : 'Reihenfolge ändern'}</button></div>`;
@@ -274,7 +274,7 @@ function pastHTML() {
   if (!t.length) return `<div class="empty"><h2>Noch kein Einkauf</h2><p>Hier landet alles, was ihr abgehakt habt. Daraus entstehen die Vorschläge.</p><button class="pri" data-import>Alte Liste einfügen</button></div>`;
   return t.slice(0, 60).map(([id, x]) => { const [y, m, d] = x.day.split('-');
     const g = Object.keys(STORES).map(s => [s, x.items.filter(i => (i.s || 'any') === s)]).filter(e => e[1].length);
-    return `<details id="t-${esc(id)}"><summary>${new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}<span>${x.items.length} Artikel</span></summary>${g.map(([s, l]) => `<p data-s="${s}"><b style="color:var(--acc)">${STORES[s]}</b><br>${l.map(i => esc(i.n + (i.q ? ` (${i.q})` : ''))).join(', ')}</p>`).join('')}<div class="btns" style="margin:0 0 12px"><button class="sec" data-again="${esc(id)}">Alles auf die Liste</button><button class="sec" data-deltrip="${esc(id)}">Löschen</button></div></details>`; }).join('') + '<div class="btns"><button class="txt" data-import>Alte Liste einfügen</button></div>';
+    return `<details id="t-${esc(id)}"><summary>${new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}<span>${x.items.length} Artikel</span></summary>${g.map(([s, l]) => `<p><b style="color:var(--acc)">${STORES[s]}</b><br>${l.map(i => esc(i.n + (i.q ? ` (${i.q})` : ''))).join(', ')}</p>`).join('')}<div class="btns" style="margin:0 0 12px"><button class="sec" data-again="${esc(id)}">Alles auf die Liste</button><button class="sec" data-deltrip="${esc(id)}">Löschen</button></div></details>`; }).join('') + '<div class="btns"><button class="txt" data-import>Alte Liste einfügen</button></div>';
 }
 function net() {
   const n = $('net'), old = queue.length && failing;
@@ -363,10 +363,12 @@ document.addEventListener('keydown', e => {
 
 /* ---------- Orte bearbeiten ---------- */
 let plan = []; const uid = () => Math.random().toString(36).slice(2, 10);
-$('area').onchange = () => { const v = $('area').value; if (v !== '+') return setArea(v); $('area').value = area().id; plan = structuredClone(areas()); drawPl(); $('pl').showModal(); };
+$('area').onchange = () => { const v = $('area').value; if (v !== '+') return setArea(v); $('area').value = area().id; openPl(); };
+function openPl() { plan = structuredClone(areas()); drawPl(); $('pl').showModal(); }
+$('cfg').onclick = openPl;
 function readPl() { plan.forEach((a, n) => { a.name = $('pa-' + n).value.trim(); a.shops.forEach((s, m) => { s.chain = $(`pc-${n}-${m}`).value; s.name = $(`pn-${n}-${m}`).value.trim(); }); }); }
 function drawPl() {
-  $('p-l').innerHTML = plan.map((a, n) => `<fieldset><label for="pa-${n}">Ort</label><input id="pa-${n}" value="${esc(a.name)}" required maxlength="30">${a.shops.map((s, m) => `<div class="sh"><select id="pc-${n}-${m}" aria-label="Kette">${Object.entries(STORES).filter(([k]) => k !== 'any').map(([k, v]) => `<option value="${k}"${k === s.chain ? ' selected' : ''}>${v}</option>`).join('')}</select><input id="pn-${n}-${m}" value="${esc(s.name)}" placeholder="Name (optional)" aria-label="Eigener Name" maxlength="24"><button type="button" data-pup="${n}.${m}" aria-label="Nach oben"${m ? '' : ' disabled style="opacity:.25"'}>↑</button><button type="button" data-pdel="${n}.${m}" aria-label="Laden entfernen">×</button></div>`).join('')}<div class="btns"><button class="txt" type="button" data-padd="${n}">Laden hinzufügen</button>${plan.length > 1 ? `<button class="txt" type="button" data-pdel="${n}">Ort löschen</button>` : ''}</div></fieldset>`).join('');
+  $('p-l').innerHTML = plan.map((a, n) => `<fieldset><label for="pa-${n}">Ort</label><input id="pa-${n}" value="${esc(a.name)}" required maxlength="30">${a.shops.map((s, m) => `<div class="sh"><select id="pc-${n}-${m}" aria-label="Kette">${Object.entries(STORES).filter(([k]) => k !== 'any').map(([k, v]) => `<option value="${k}"${k === s.chain ? ' selected' : ''}>${v}</option>`).join('')}</select><input id="pn-${n}-${m}" value="${esc(s.name)}" placeholder="Name" aria-label="Eigener Name" maxlength="24"><button type="button" data-pup="${n}.${m}" aria-label="Nach oben"${m ? '' : ' disabled style="opacity:.25"'}>↑</button><button type="button" data-pdel="${n}.${m}" aria-label="Laden entfernen">×</button></div>`).join('')}<div class="btns"><button class="txt" type="button" data-padd="${n}">Laden hinzufügen</button>${plan.length > 1 ? `<button class="txt" type="button" data-pdel="${n}">Ort löschen</button>` : ''}</div></fieldset>`).join('');
 }
 $('plf').onsubmit = () => { readPl(); put('set', 'meta/places', { areas: plan }); if (!cur()) pick('all'); render(); };
 

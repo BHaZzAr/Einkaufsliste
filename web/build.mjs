@@ -5,7 +5,8 @@ let h = fs.readFileSync('../index.html', 'utf8');
 const r = (a, b) => { const n = h.replace(a, () => b); if (n === h) throw Error('nicht gefunden: ' + a); h = n; };
 r(/<meta name="claude:search"[^>]*>\n/, `<meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0b6b43">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Einkauf">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
@@ -15,10 +16,10 @@ r(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
 r('<style>\n', `<style>
 @font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
 #share{min-height:44px;padding:0 14px;border-radius:22px;font-weight:600;background:color-mix(in srgb,var(--on) 14%,transparent)}
-#welcome{position:fixed;inset:0;z-index:9;overflow:auto;background:#0b6b43;color:#fff;--acc:#fff;padding:12vh 24px 24px}
+#welcome{position:fixed;inset:0;z-index:9;overflow:auto;background:#000;color:#fff;padding:12vh 24px 24px}
 #welcome form{max-width:420px;margin:auto}#welcome h2{color:#fff;font-size:36px;margin:0 0 12px}#welcome p{color:#fff;margin:0 0 6px}
-#welcome label{display:block;font-weight:600;margin:20px 0 6px}#welcome input{width:100%;height:52px;border:0;border-radius:14px;padding:0 14px;background:#fff;color:#15191d}
-#welcome .pri{margin-top:20px;width:100%;background:#ffe000;color:#10316b}
+#welcome label{display:block;font-weight:600;margin:20px 0 6px}#welcome input{width:100%;height:52px;border:0;border-radius:14px;padding:0 14px;background:var(--fill);color:#fff}
+#welcome .pri{margin-top:20px;width:100%}
 `);
 r('<claude-people></claude-people><claude-share></claude-share>', '<button id="share">Einladen</button>');
 r('<dialog id="ed">', `<div id="welcome" hidden><form id="wf"><h2>Unser Einkauf</h2><p>Eine Liste für euch beide, live auf beiden Handys.</p>
