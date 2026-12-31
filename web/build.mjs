@@ -18,11 +18,11 @@ r('<style>\n', `<style>
 #share{padding:0 9px;font-weight:600;font-size:14px}
 #welcome{position:fixed;inset:0;z-index:9;overflow:auto;background:#000;color:#fff;padding:12vh 24px 24px}
 #welcome form{max-width:420px;margin:auto}#welcome h2{color:#fff;font-size:36px;margin:0 0 12px}#welcome p{color:#fff;margin:0 0 6px}
-#welcome label{display:block;font-weight:600;margin:20px 0 6px}#welcome input{width:100%;height:52px;border:0;border-radius:14px;padding:0 14px;background:var(--fill);color:#fff}
+#welcome label{display:block;font-weight:600;margin:20px 0 6px}#welcome input{width:100%;height:50px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);color:#fff}#welcome input:focus{border-color:var(--acc);outline:0}
 #welcome .pri{margin-top:20px;width:100%}
 `);
 r('<claude-people></claude-people><claude-share></claude-share>', '<button id="share" aria-label="Einladen"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></button>');
-r('<dialog id="ed">', `<div id="welcome" hidden><form id="wf"><h2>Einkaufsliste</h2><p>Eine Liste für euch beide, live auf beiden Handys.</p>
+r('<dialog id="ed">', `<div id="welcome" hidden><form id="wf"><h2>Einkaufsliste</h2>
   <div id="w-lw"><label for="w-l">Einladungslink</label><input id="w-l" autocomplete="off" autocapitalize="off"><p id="w-e" role="alert" hidden>In diesem Text steckt kein gültiger Einladungslink.</p></div>
   <label for="w-n">Dein Vorname</label><input id="w-n" required autocomplete="given-name" maxlength="30"><button class="pri">Zur Liste</button></form></div>
 
@@ -31,7 +31,7 @@ r('<script src="app.js"></script>', `<script src="config.js"></script>
 <script type="module" src="cloud.js"></script>
 <script>{ const sw = navigator.serviceWorker, had = sw?.controller;
 // Neue Version sofort laden, aber nicht mitten in einer Eingabe.
-const go = () => document.querySelector('dialog[open], ul.sort, #welcome:not([hidden])') || document.getElementById('add').value ? setTimeout(go, 3000) : location.reload();
+const go = () => document.querySelector('dialog[open], ul.sort') || ['add', 'w-n', 'w-l'].some(i => document.getElementById(i).value && document.getElementById(i).checkVisibility()) ? setTimeout(go, 3000) : location.reload();
 if (had) sw.addEventListener('controllerchange', go, { once: true });
 sw?.register('sw.js').then(r => document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => {})), () => {}); }</script>`);
 fs.writeFileSync(out + '/index.html', h);

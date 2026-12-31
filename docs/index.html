@@ -17,7 +17,7 @@
 #share{padding:0 9px;font-weight:600;font-size:14px}
 #welcome{position:fixed;inset:0;z-index:9;overflow:auto;background:#000;color:#fff;padding:12vh 24px 24px}
 #welcome form{max-width:420px;margin:auto}#welcome h2{color:#fff;font-size:36px;margin:0 0 12px}#welcome p{color:#fff;margin:0 0 6px}
-#welcome label{display:block;font-weight:600;margin:20px 0 6px}#welcome input{width:100%;height:52px;border:0;border-radius:14px;padding:0 14px;background:var(--fill);color:#fff}
+#welcome label{display:block;font-weight:600;margin:20px 0 6px}#welcome input{width:100%;height:50px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);color:#fff}#welcome input:focus{border-color:var(--acc);outline:0}
 #welcome .pri{margin-top:20px;width:100%}
 :root{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#a3abb5;--line:#24292f;--fill:#1a1e23;--band:#000;--on:#fff;
 /* Blau nur für Bedienbares und Erledigtes: --acc für Schrift und Rahmen, --blue für Flächen */
@@ -118,7 +118,7 @@ details p{margin:0 0 8px}
 </main>
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
 
-<div id="welcome" hidden><form id="wf"><h2>Einkaufsliste</h2><p>Eine Liste für euch beide, live auf beiden Handys.</p>
+<div id="welcome" hidden><form id="wf"><h2>Einkaufsliste</h2>
   <div id="w-lw"><label for="w-l">Einladungslink</label><input id="w-l" autocomplete="off" autocapitalize="off"><p id="w-e" role="alert" hidden>In diesem Text steckt kein gültiger Einladungslink.</p></div>
   <label for="w-n">Dein Vorname</label><input id="w-n" required autocomplete="given-name" maxlength="30"><button class="pri">Zur Liste</button></form></div>
 
@@ -153,7 +153,7 @@ details p{margin:0 0 8px}
 <script type="module" src="cloud.js"></script>
 <script>{ const sw = navigator.serviceWorker, had = sw?.controller;
 // Neue Version sofort laden, aber nicht mitten in einer Eingabe.
-const go = () => document.querySelector('dialog[open], ul.sort, #welcome:not([hidden])') || document.getElementById('add').value ? setTimeout(go, 3000) : location.reload();
+const go = () => document.querySelector('dialog[open], ul.sort') || ['add', 'w-n', 'w-l'].some(i => document.getElementById(i).value && document.getElementById(i).checkVisibility()) ? setTimeout(go, 3000) : location.reload();
 if (had) sw.addEventListener('controllerchange', go, { once: true });
 sw?.register('sw.js').then(r => document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => {})), () => {}); }</script>
 </body></html>
