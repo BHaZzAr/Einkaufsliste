@@ -1,5 +1,5 @@
 // Startet die App auch ohne Empfang. VERSION setzt build.mjs bei jeder Änderung neu.
-const VERSION = 'einkauf-e63c63a044';
+const VERSION = 'einkauf-a73cbd75a9';
 const FILES = ['./', 'index.html', 'core.js', 'app.js', 'cloud.js', 'config.js', 'figtree.woff2', 'icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('einkauf-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));

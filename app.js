@@ -98,9 +98,9 @@ function sorted(entries, shop, st) {
   const pos = new Map(ranking(shop, entries.map(e => e[0]), st).map((k, i) => [k, i]));
   return [...entries].sort((a, b) => pos.get(a[0]) - pos.get(b[0]));
 }
-const openHere = st => sorted([...local('items')].filter(([, i]) => !i.done && inStore(i)), store, st);
+const here = st => sorted([...local('items')].filter(([, i]) => inStore(i)), store, st);
 function move(k, to) {
-  const st = stats(), vis = openHere(st).map(e => e[0]).filter(x => x !== k), list = ranking(store, [...vis, k], st).filter(x => x !== k);
+  const st = stats(), vis = here(st).map(e => e[0]).filter(x => x !== k), list = ranking(store, [...vis, k], st).filter(x => x !== k);
   to = Math.max(0, Math.min(vis.length, to));
   list.splice(to ? list.indexOf(vis[to - 1]) + 1 : list.indexOf(vis[0]), 0, k);
   put('set', 'meta/order-' + store, { at: Date.now(), list, moved: [...new Set([...local('meta').get('order-' + store)?.moved || [], k])] });
@@ -173,7 +173,7 @@ function finish(keys, to) {
   toast((c ? `${label(c)} ist fertig` : 'Einkauf gespeichert') + (next ? `, weiter mit ${label(next)}` : left ? (left === 1 ? ', 1 Artikel bleibt offen' : `, ${left} Artikel bleiben offen`) : ''), () => { undo.reverse().forEach(f => f()); pick(was); });
 }
 function askLeft() {
-  const c = cur(), nx = nextShops(), l = c && nx.length ? openHere(stats()).filter(([, i]) => i.store === c.chain) : [];
+  const c = cur(), nx = nextShops(), l = c && nx.length ? here(stats()).filter(([, i]) => !i.done && i.store === c.chain) : [];
   if (!l.length) return finish([], null);
   $('l-h').textContent = `Bei ${label(c)} nicht bekommen?`;
   $('l-p').textContent = `Angehaktes kommt heute auf die Liste für ${nx.length > 1 ? 'den nächsten Laden' : label(nx[0])}. Beim nächsten Mal steht es wieder bei ${STORES[c.chain]}.`;
@@ -215,8 +215,7 @@ let areaH = '';
 function head() {
   const all = [...local('items').values()], v = all.filter(inStore), open = v.filter(i => !i.done).length, c = cur(), ar = areas();
   
-  $('cn').textContent = open;
-  $('ct').textContent = (!c ? 'noch zu holen' : 'noch bei ' + label(c)) + (v.length > open ? `, ${v.length - open} im Wagen` : '');
+  $('ct').textContent = v.length && !open ? 'alles da' : open + ' offen';
   $('cb').style.width = v.length ? (v.length - open) / v.length * 100 + '%' : 0;
   const h = ar.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('') + '<option value="+">Orte und Läden ändern …</option>';
   if (h !== areaH) $('area').innerHTML = areaH = h;
@@ -232,28 +231,26 @@ function rowHTML([k, i], sub) {
 }
 function listHTML(st) {
   const c = cur(), items = [...local('items')].filter(([, i]) => inStore(i)), sh = shops();
-  const open = items.filter(e => !e[1].done), done = items.filter(e => e[1].done).sort((a, b) => (b[1].doneAt || 0) - (a[1].doneAt || 0));
+  const done = items.some(e => e[1].done);
   const total = local('items').size, waitAuto = [...st.values()].filter(p => p.auto && !local('items').has(p.key)).length; let h = '';
   if (!total) h += `<div class="empty"><h2>${st.size ? 'Die Liste ist leer' : 'Los geht’s mit eurer ersten Liste'}</h2><p>${st.size ? (waitAuto ? `Eure ${waitAuto} Stammartikel kommen am Tag nach dem Einkauf von selbst wieder drauf. Wenn ihr schon weiterplanen wollt, holt sie jetzt.` : 'Oben eintippen, was ihr braucht.') : 'Tippt oben ein, was ihr braucht, oder kopiert eure bisherige Liste aus der Notizen-App herüber.'}</p><div class="btns">${waitAuto ? '<button class="pri" data-fill>Stammartikel eintragen</button>' : ''}<button class="${waitAuto ? 'sec' : 'pri'}" data-import>Aus Notizen einfügen</button></div></div>`;
-  else if (!open.length && !done.length) h += `<p>${c ? `Bei ${esc(label(c))} steht` : 'Hier steht'} gerade nichts an.</p>`;
-  else if (!open.length) h += `<div class="empty"><h2>Alles im Wagen</h2></div>`;
-  const sub = i => i.from ? 'eigentlich ' + STORES[i.from] : c && i.store === 'any' ? 'Egal wo' : '';
+  else if (!items.length) h += `<p>${c ? `Bei ${esc(label(c))} steht` : 'Hier steht'} gerade nichts an.</p>`;
+  // Abgehaktes bleibt an seinem Platz und wird nur durchgestrichen.
+  const sub = i => i.done ? who(i.doneBy) : i.from ? 'eigentlich ' + STORES[i.from] : '';
   if (!c) for (const s of new Set([...sh.map(x => x.chain), 'any', ...Object.keys(STORES)])) {
-    const g = open.filter(e => e[1].store === s); if (!g.length) continue;
-    const at = sh.find(x => x.chain === s), alt = !at && s !== 'any' && sh.find(x => SUPER.includes(x.chain));
+    const g = items.filter(e => e[1].store === s); if (!g.length) continue;
+    const at = sh.find(x => x.chain === s), alt = !at && s !== 'any' && g.some(e => !e[1].done) && sh.find(x => SUPER.includes(x.chain));
     h += `<section><h2>${STORES[s]}</h2>${alt ? `<p>Gibt es in ${esc(area().name)} nicht.</p><button class="txt" data-swap="${s}" data-to="${alt.chain}">Heute bei ${esc(STORES[alt.chain])} holen</button>` : ''}<ul>${sorted(g, at?.id || s, st).map(e => rowHTML(e, sub(e[1]))).join('')}</ul></section>`;
-  } else if (open.length) {
-    const g = sorted(open, c.id, st); if (g.length < 2) sorting = false;
-    if (g.length > 1) h += `<div class="tools"><button class="txt" data-sort>${sorting ? 'Fertig sortiert' : 'Reihenfolge ändern'}</button></div>`;
-    h += sorting ? `<p>Am Griff rechts ziehen. Die Reihenfolge gilt nur für ${esc(label(c))}${c.name || areas().length < 2 ? '' : ' in ' + esc(area().name)}.</p><ul class="sort">${g.map(([k, i]) => `<li data-k="${esc(k)}"><div class="row">${esc(i.name)}</div><button class="grip" id="g-${esc(k)}" aria-label="${esc(i.name)} verschieben, Pfeiltasten hoch und runter">≡</button></li>`).join('')}</ul>`
+  } else if (items.length) {
+    const g = sorted(items, c.id, st); if (g.length < 2) sorting = false;
+    h += sorting ? `<div class="tools"><span>Am Griff ziehen. Gilt nur für ${esc(label(c))}${c.name || areas().length < 2 ? '' : ' in ' + esc(area().name)}.</span><button class="txt" data-sort>Fertig</button></div><ul class="sort">${g.map(([k, i]) => `<li data-k="${esc(k)}"><div class="row">${esc(i.name)}</div><button class="grip" id="g-${esc(k)}" aria-label="${esc(i.name)} verschieben, Pfeiltasten hoch und runter">≡</button></li>`).join('')}</ul>`
       : `<ul>${g.map(e => rowHTML(e, sub(e[1]))).join('')}</ul>`;
   }
   if (sorting && c) return h;
-  if (done.length) h += `<h2>Im Wagen</h2><ul>${done.map(e => rowHTML(e, who(e[1].doneBy))).join('')}</ul>`;
-  if (done.length) h += `<button class="pri finish" data-finish>${c ? 'Fertig bei ' + esc(label(c)) : 'Einkauf abschließen'}</button>`;
+  if (done) h += `<button class="pri finish" data-finish>${c ? 'Fertig bei ' + esc(label(c)) : 'Einkauf abschließen'}</button>`;
   const due = dueList(st).slice(0, 6);
   if (due.length) h += `<h2>Wieder fällig?</h2><div class="chips">${due.map(p => `<button data-add="${esc(p.key)}">${esc(p.name)}<small>zuletzt ${agoText(p.since)}</small></button>`).join('')}</div>`;
-  if (total) h += `<div class="btns"><button class="txt" data-import>Aus Notizen einfügen</button></div>`;
+  if (total) h += `<div class="btns">${c && items.length > 1 ? '<button class="txt" data-sort>Reihenfolge ändern</button>' : ''}<button class="txt" data-import>Aus Notizen einfügen</button></div>`;
   return h;
 }
 const dueList = st => { const it = local('items'); return [...st.values()].filter(p => p.due && !it.has(p.key)).sort((a, b) => b.since / b.every - a.since / a.every); };

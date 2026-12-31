@@ -15,13 +15,13 @@ r(/<meta name="claude:search"[^>]*>\n/, `<meta name="robots" content="noindex">
 r(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\n/, '');
 r('<style>\n', `<style>
 @font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-#share{min-height:44px;padding:0 14px;border-radius:22px;font-weight:600;background:color-mix(in srgb,var(--on) 14%,transparent)}
+#share{padding:0 9px;font-weight:600;font-size:14px}
 #welcome{position:fixed;inset:0;z-index:9;overflow:auto;background:#000;color:#fff;padding:12vh 24px 24px}
 #welcome form{max-width:420px;margin:auto}#welcome h2{color:#fff;font-size:36px;margin:0 0 12px}#welcome p{color:#fff;margin:0 0 6px}
 #welcome label{display:block;font-weight:600;margin:20px 0 6px}#welcome input{width:100%;height:52px;border:0;border-radius:14px;padding:0 14px;background:var(--fill);color:#fff}
 #welcome .pri{margin-top:20px;width:100%}
 `);
-r('<claude-people></claude-people><claude-share></claude-share>', '<button id="share">Einladen</button>');
+r('<claude-people></claude-people><claude-share></claude-share>', '<button id="share" aria-label="Einladen"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></button>');
 r('<dialog id="ed">', `<div id="welcome" hidden><form id="wf"><h2>Unser Einkauf</h2><p>Eine Liste für euch beide, live auf beiden Handys.</p>
   <div id="w-lw"><label for="w-l">Einladungslink</label><input id="w-l" autocomplete="off" autocapitalize="off"><p id="w-e" role="alert" hidden>In diesem Text steckt kein gültiger Einladungslink.</p></div>
   <label for="w-n">Dein Vorname</label><input id="w-n" required autocomplete="given-name" maxlength="30"><button class="pri">Zur Liste</button></form></div>
