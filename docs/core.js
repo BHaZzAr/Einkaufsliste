@@ -1,7 +1,7 @@
 // Reine Funktionen ohne DOM: Eingabe lesen, Regale zuordnen, Kaufrhythmus berechnen.
-const STORES = { lidl: 'Lidl', edeka: 'Edeka', rewe: 'Rewe', dm: 'dm', any: 'Egal wo' };
+const STORES = { lidl: 'Lidl', edeka: 'Edeka', rewe: 'Rewe', dm: 'dm', other: 'Sonstiges', any: 'Egal wo' };
 
-// Reihenfolge der Regale entspricht dem üblichen Weg durch den Laden.
+// Nur intern: grobe Anfangsreihenfolge für Artikel, deren Platz im Laden noch niemand gezeigt hat.
 const CATS = {
   obst: ['Obst & Gemüse', 'obst,gemüse,apfel,äpfel,banane,birne,traube,beere,zitrone,limette,orange,mandarine,clementine,kiwi,mango,ananas,melone,pfirsich,nektarine,pflaume,kirsche,avocado,tomate,gurke,paprika,salat,rucola,feldsalat,spinat,möhre,karotte,kartoffel,zwiebel,knoblauch,ingwer,lauch,porree,brokkoli,blumenkohl,kohl,zucchini,aubergine,champignon,pilz,kürbis,radieschen,sellerie,spargel,fenchel,rote bete,süßkartoffel,mais,basilikum,petersilie,schnittlauch,koriander,minze,kräuter,dill'],
   brot: ['Brot & Backwaren', 'brot,brötchen,toast,baguette,croissant,brezel,laugen,ciabatta,wrap,tortilla,fladenbrot,bagel,kuchen,sandwich'],
@@ -63,7 +63,7 @@ function parseText(text) {
   for (const line of text.split(/\r?\n/)) {
     const h = line.replace(/^[\s\-–•◦*#]+|[\s:*]+$/g, '').toLowerCase();
     if (!h) continue;
-    const s = { lidl: 'lidl', edeka: 'edeka', rewe: 'rewe', dm: 'dm', egal: 'any', 'egal wo': 'any', sonstiges: 'any' }[h];
+    const s = { lidl: 'lidl', edeka: 'edeka', rewe: 'rewe', dm: 'dm', egal: 'any', 'egal wo': 'any', sonstiges: 'other', sonstige: 'other' }[h];
     if (s) { store = s; continue; }
     if (/:\s*$/.test(line)) { store = null; continue; }
     for (const p of splitLine(line)) out.push({ ...p, store });
@@ -83,7 +83,10 @@ function analyse(trips, products, today) {
     weeks.add(weekOf(t.day));
     for (const i of t.items || []) {
       let p = by.get(i.k); if (!p) by.set(i.k, p = { key: i.k, days: [], weeks: new Set() });
-      p.name = i.n; if (i.s && i.s !== 'any') p.store = i.s;
+      p.name = i.n;
+      // i.h ist der eigentliche Laden, wenn der Artikel dort nicht zu bekommen war. Nach drei Fehlversuchen in Folge zieht er um.
+      p.miss = i.h && i.h !== i.s ? (p.miss || 0) + 1 : 0;
+      const home = p.miss && p.miss < 3 ? i.h : i.s; if (home && home !== 'any') p.store = home;
       if (p.days.at(-1) !== t.day) p.days.push(t.day);
       p.weeks.add(weekOf(t.day));
     }
@@ -109,10 +112,70 @@ function analyse(trips, products, today) {
   }
   return by;
 }
+
+/* Laufweg je Filiale: Aus der Reihenfolge beim Abhaken entsteht eine Rangliste.
+   Für jedes Artikelpaar wird gezählt, was zuerst kam (höchstens 2 in jede Richtung). Ein einzelner Ausreißer dreht deshalb nichts um. */
+function learnOrder(shop, trips, manual, cat) {
+  const ev = [], score = new Map(), seen = new Set(); let L = [];
+  for (const t of trips) {
+    const per = {}; // Wer getrennt läuft, hakt durcheinander ab, deshalb zählt jede Person für sich.
+    for (const i of t.items || []) if (i.p === shop && i.t) (per[i.b] ||= []).push(i);
+    for (const l of Object.values(per)) { l.sort((a, b) => a.t - b.t || (a.k < b.k ? -1 : 1)); ev.push({ at: l.at(-1).t, seq: l.map(i => i.k) }); }
+  }
+  if (manual) ev.push({ at: manual.at, manual });
+  ev.sort((a, b) => a.at - b.at);
+  const get = (a, b) => a < b ? score.get(a + '|' + b) || 0 : -(score.get(b + '|' + a) || 0);
+  const add = (a, b, n) => { const v = Math.max(-2, Math.min(2, get(a, b) + n)); a < b ? score.set(a + '|' + b, v) : score.set(b + '|' + a, -v); };
+  for (const e of ev) {
+    if (e.manual) {
+      const { list, moved } = e.manual, rest = L.filter(k => !list.includes(k));
+      L = [...list, ...rest];
+      for (const m of moved) { const at = list.indexOf(m); if (at < 0) continue; seen.add(m); list.forEach((k, i) => { if (i !== at) i < at ? add(k, m, 4) : add(m, k, 4); }); }
+      continue;
+    }
+    const { seq } = e;
+    // Neue Artikel kommen direkt hinter den, der davor abgehakt wurde.
+    L = L.filter(k => seen.has(k) || !seq.includes(k));
+    const first = seq.findIndex(k => seen.has(k));
+    if (first < 0) L = placeAll(L, [seq[0]], cat);
+    else if (first > 0) L.splice(L.indexOf(seq[first]), 0, ...seq.slice(0, first));
+    seq.forEach((k, i) => { if (!L.includes(k)) L.splice(L.indexOf(seq[i - 1]) + 1, 0, k); seen.add(k); });
+    seq.forEach((a, i) => { for (const b of seq.slice(i + 1)) add(a, b, 1); });
+    for (let pass = 0, moved = true; moved && pass < 5; pass++) {
+      moved = false;
+      for (const k of seq) {
+        const from = L.indexOf(k), R = L.filter(x => x !== k);
+        // Kosten jeder Einfügestelle: Summe der Paare, die der Beobachtung widersprechen.
+        let c = 0; for (const x of R) c += Math.max(0, get(x, k));
+        let best = 0, min = Infinity, here = 0;
+        for (let i = 0; i <= R.length; i++) {
+          if (i === from) here = c;
+          if (c < min || (c === min && Math.abs(i - from) < Math.abs(best - from))) { min = c; best = i; }
+          if (i < R.length) c += Math.max(0, get(k, R[i])) - Math.max(0, get(R[i], k));
+        }
+        if (min < here) { R.splice(best, 0, k); L = R; moved = true; }
+      }
+    }
+    // Nur geschätzte Plätze verfallen nach jedem Einkauf und werden neben dem Gelernten neu geschätzt.
+    L = L.filter(k => seen.has(k));
+  }
+  return L;
+}
+/* Unbekanntes landet hinter ähnlichen Artikeln, sonst hinter der nächstfrüheren Warengruppe. */
+function placeAll(list, keys, cat) {
+  const L = [...list], C = k => CATKEYS.indexOf(cat(k));
+  for (const k of keys) {
+    if (L.includes(k)) continue;
+    const c = C(k); let at = -1, near = -1;
+    L.forEach((x, i) => { const d = C(x); if (d <= c && d >= near) { near = d; at = i; } });
+    L.splice(c === CATKEYS.length - 1 ? L.length : at + 1, 0, k);
+  }
+  return L;
+}
 function everyText(d) {
   if (d <= 4) return 'alle paar Tage';
   const w = Math.round(d / 7);
   return w <= 1 ? 'etwa jede Woche' : w <= 7 ? `etwa alle ${w} Wochen` : `etwa alle ${Math.round(d / 30)} Monate`;
 }
 const agoText = d => d <= 0 ? 'heute' : d === 1 ? 'gestern' : `vor ${d} Tagen`;
-if (typeof module !== 'undefined') module.exports = { guessCat, keyOf, parseItem, parseText, splitLine, analyse, dayOf, everyText };
+if (typeof module !== 'undefined') module.exports = { guessCat, keyOf, parseItem, parseText, splitLine, analyse, dayOf, everyText, learnOrder, placeAll };

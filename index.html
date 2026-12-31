@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unser Einkauf</title>
-<meta name="claude:search" content="Gemeinsame Einkaufsliste für Lidl, Edeka, Rewe und dm, die zwei Personen gleichzeitig im Laden abhaken. Artikel werden nach Laden und Regal sortiert, regelmäßig gekaufte Produkte landen von selbst auf der nächsten Liste oder werden vorgeschlagen. Farbiger Kopf in der Farbe des Ladens, große Zeilen zum Antippen. Auch: Einkaufszettel, shared grocery list, shopping checklist.">
+<meta name="claude:search" content="Gemeinsame Einkaufsliste für zwei Personen, die gleichzeitig im Laden abhaken. Sortiert nach dem Weg durch die gewählte Filiale, lernt die Reihenfolge beim Abhaken, regelmäßig Gekauftes kommt von selbst auf die nächste Liste. Auch: Einkaufszettel, shared grocery list, shopping checklist.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#12161a);--ink:light-dark(#15191d,#f1f3f4);--soft:light-dark(#5b646c,#a7b0b8);--line:light-dark(#e3e6e8,#2b3238);--fill:light-dark(#f2f4f5,#1d2329);
@@ -14,6 +14,7 @@
 [data-s=edeka]{--band:#ffe000;--on:#10316b;--acc:light-dark(#1b4c9c,#ffe000)}
 [data-s=rewe]{--band:#c8102e;--on:#fff;--acc:light-dark(#c8102e,#ff8593)}
 [data-s=dm]{--band:#2b1f63;--on:#fff;--acc:light-dark(#4a36a8,#b9a9ff)}
+[data-s=other]{--band:#7a4510;--on:#fff;--acc:light-dark(#7a4510,#f2b877)}
 [data-s=any]{--acc:light-dark(#0b6b43,#4fd097)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -26,6 +27,8 @@ header :focus-visible{outline-color:var(--on)}
 header{background:var(--band);color:var(--on);padding:10px 0 0}
 .top{display:flex;align-items:center;gap:8px;min-height:36px;--claude-color:var(--on);--claude-background:transparent}
 h1{font-size:18px;font-weight:600;margin:0;flex:1}
+#area{max-width:38vw;min-height:44px;padding:0 28px 0 14px;border:0;border-radius:22px;font-weight:600;appearance:none;text-overflow:ellipsis;color:var(--on);background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="%23888" stroke-width="2"/></svg>') right 12px center/10px no-repeat color-mix(in srgb,var(--on) 14%,transparent)}
+#area option{color:#15191d;background:#fff}
 .count{display:flex;align-items:baseline;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
 .count b{font-size:46px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
 .count span{font-size:17px;font-weight:500}
@@ -64,6 +67,12 @@ li{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
 .chk small,.row small{color:var(--soft);font-size:14px;display:block}
 .qty{flex:none;margin-left:auto;font-weight:600;background:var(--fill);border-radius:8px;padding:2px 9px;font-size:15px}
 .more{flex:none;width:44px;color:var(--soft);font-size:22px;font-weight:800}
+ul.sort li{background:var(--bg);position:relative}ul.sort .row{font-size:18px;min-height:56px;display:flex;align-items:center}
+.grip{flex:none;width:64px;display:grid;place-items:center;color:var(--soft);font-size:24px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+li.drag{z-index:2;box-shadow:0 4px 18px #0004}ul.moving li:not(.drag){transition:transform .15s}
+.tools{display:flex;justify-content:flex-end;min-height:44px;margin-top:6px}
+#left ul{max-height:45dvh;overflow:auto}#left li{border:0}#left label{font-size:17px;margin:0}
+fieldset{border:2px solid var(--line);border-radius:14px;margin:14px 0 0;padding:4px 12px 12px}fieldset .sh{display:flex;gap:4px;align-items:center;margin-top:6px}.sh select{flex:0 0 92px;padding:8px 4px!important;margin:0!important}.sh input{flex:1;margin:0!important}.sh button{flex:none;width:32px;min-height:44px;font-size:18px;color:var(--soft)}
 .row{flex:1;padding:9px 0}.row b{font-weight:500;overflow-wrap:anywhere}
 .star{flex:none;width:48px;display:grid;place-items:center}
 .star svg{width:26px;fill:none;stroke:var(--soft);stroke-width:1.8}.star[aria-pressed=true] svg{fill:#ffc400;stroke:#c08a00}
@@ -89,7 +98,7 @@ details p{margin:0 0 8px}
 </head>
 <body data-s="all">
 <header><div class="w">
-  <div class="top"><h1>Unser Einkauf</h1><claude-people></claude-people><claude-share></claude-share></div>
+  <div class="top"><h1>Unser Einkauf</h1><select id="area" aria-label="Wo kauft ihr ein?"></select><claude-people></claude-people><claude-share></claude-share></div>
   <div class="count"><b id="cn">0</b><span id="ct">noch zu holen</span></div>
   <div class="bar"><i id="cb"></i></div>
   <div id="stores"></div>
@@ -106,12 +115,21 @@ details p{margin:0 0 8px}
 <div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
 
 <dialog id="ed"><form method="dialog" id="edf"><h2 tabindex="-1" autofocus style="outline:0">Artikel ändern</h2>
+  <div id="e-x"></div>
   <label for="e-n">Name</label><input id="e-n" required>
   <label for="e-q">Menge</label><input id="e-q" placeholder="z. B. 2 oder 500 g">
   <label for="e-s">Laden</label><select id="e-s"></select>
-  <label for="e-c">Regal</label><select id="e-c"></select>
   <label class="ck"><input type="checkbox" id="e-a">Immer auf die nächste Liste setzen</label>
   <div class="btns"><button class="pri" value="ok">Speichern</button><button class="sec" type="button" id="e-d">Löschen</button><button class="sec" type="button" data-close>Abbrechen</button></div>
+</form></dialog>
+
+<dialog id="left"><form method="dialog"><h2 id="l-h" tabindex="-1" autofocus style="outline:0"></h2><p id="l-p"></p><ul id="l-l"></ul><div class="btns" id="l-b"></div></form></dialog>
+
+<dialog id="pl"><form method="dialog" id="plf"><h2 tabindex="-1" autofocus style="outline:0">Orte und Läden</h2>
+  <p>Die Läden stehen in der Reihenfolge, in der ihr sie besucht. Was im ersten fehlt, könnt ihr in den nächsten mitnehmen.</p>
+  <div id="p-l"></div>
+  <div class="btns"><button class="txt" type="button" data-parea>Ort hinzufügen</button></div>
+  <div class="btns"><button class="pri" value="ok">Speichern</button><button class="sec" type="button" data-close>Abbrechen</button></div>
 </form></dialog>
 
 <dialog id="im"><form method="dialog" id="imf"><h2>Liste einfügen</h2>

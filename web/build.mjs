@@ -28,7 +28,11 @@ r('<dialog id="ed">', `<div id="welcome" hidden><form id="wf"><h2>Unser Einkauf<
 <dialog id="ed">`);
 r('<script src="app.js"></script>', `<script src="config.js"></script>
 <script type="module" src="cloud.js"></script>
-<script>navigator.serviceWorker?.register('sw.js').catch(() => {})</script>`);
+<script>{ const sw = navigator.serviceWorker, had = sw?.controller;
+// Neue Version sofort laden, aber nicht mitten in einer Eingabe.
+const go = () => document.querySelector('dialog[open], ul.sort, #welcome:not([hidden])') || document.getElementById('add').value ? setTimeout(go, 3000) : location.reload();
+if (had) sw.addEventListener('controllerchange', go, { once: true });
+sw?.register('sw.js').then(r => document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => {})), () => {}); }</script>`);
 fs.writeFileSync(out + '/index.html', h);
 for (const f of ['core.js', 'app.js']) fs.copyFileSync('../' + f, out + '/' + f);
 for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']) fs.copyFileSync(f, out + '/' + f);

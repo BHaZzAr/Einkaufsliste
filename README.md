@@ -2,7 +2,7 @@
 
 Gemeinsame Einkaufsliste für zwei Handys, mit Firestore als Datenbank.
 
-- `index.html`, `core.js`, `app.js`: Oberfläche und Berechnung der Vorschläge
+- `index.html`, `core.js`, `app.js`: Oberfläche und Berechnung von Vorschlägen und Laufwegen
 - `web/`: Firestore-Anschluss, Service Worker, Build
 - `docs/`: fertige App, wird von GitHub Pages ausgeliefert
 
