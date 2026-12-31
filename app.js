@@ -220,7 +220,7 @@ function head() {
   const h = ar.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('') + '<option value="+">Orte und Läden ändern …</option>';
   if (h !== areaH) $('area').innerHTML = areaH = h;
   $('area').value = area().id;
-  $('stores').innerHTML = [{ id: 'all' }, ...shops()].map(s => `<button data-store="${esc(s.id)}" aria-pressed="${s.id === (c?.id || 'all')}">${s.id === 'all' ? 'Alle' : esc(label(s))}</button>`).join('');
+  $('stores').innerHTML = [{ id: 'all' }, ...shops()].map(s => `<button data-store="${esc(s.id)}" aria-pressed="${s.id === (c?.id || 'all')}">${s.id === 'all' ? 'Übersicht' : esc(label(s))}</button>`).join('');
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
 }
 const who = id => !id ? '' : id === me ? 'von dir' : names[id] ? 'von ' + names[id].split(' ')[0] : '';

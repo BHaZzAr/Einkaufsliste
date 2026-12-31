@@ -54,7 +54,7 @@ window.claude = { standalone: true, use: async n => ({ db, user })[n] ?? null };
 
 $('share').onclick = async () => {
   const url = location.href.split('#')[0] + '#l-' + code;
-  if (navigator.share) return navigator.share({ title: 'Unser Einkauf', url }).catch(() => {});
+  if (navigator.share) return navigator.share({ title: 'Einkaufsliste', url }).catch(() => {});
   try { await navigator.clipboard.writeText(url); const b = $('share'), icon = b.innerHTML; b.textContent = 'Link kopiert'; setTimeout(() => b.innerHTML = icon, 2500); } catch {}
 };
 const s = document.createElement('script'); s.src = 'app.js'; document.body.append(s);

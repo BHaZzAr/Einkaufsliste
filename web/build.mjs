@@ -7,7 +7,7 @@ r(/<meta name="claude:search"[^>]*>\n/, `<meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Einkauf">
+<meta name="apple-mobile-web-app-title" content="Einkaufsliste">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <link rel="icon" href="icon-192.png?v=2">
@@ -22,7 +22,7 @@ r('<style>\n', `<style>
 #welcome .pri{margin-top:20px;width:100%}
 `);
 r('<claude-people></claude-people><claude-share></claude-share>', '<button id="share" aria-label="Einladen"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></button>');
-r('<dialog id="ed">', `<div id="welcome" hidden><form id="wf"><h2>Unser Einkauf</h2><p>Eine Liste für euch beide, live auf beiden Handys.</p>
+r('<dialog id="ed">', `<div id="welcome" hidden><form id="wf"><h2>Einkaufsliste</h2><p>Eine Liste für euch beide, live auf beiden Handys.</p>
   <div id="w-lw"><label for="w-l">Einladungslink</label><input id="w-l" autocomplete="off" autocapitalize="off"><p id="w-e" role="alert" hidden>In diesem Text steckt kein gültiger Einladungslink.</p></div>
   <label for="w-n">Dein Vorname</label><input id="w-n" required autocomplete="given-name" maxlength="30"><button class="pri">Zur Liste</button></form></div>
 

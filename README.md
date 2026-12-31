@@ -1,4 +1,4 @@
-# Unser Einkauf
+# Einkaufsliste
 
 Gemeinsame Einkaufsliste für zwei Handys, mit Firestore als Datenbank.
 
