@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Einkaufsliste</title>
 <meta name="claude:search" content="Gemeinsame Einkaufsliste für zwei Personen, die gleichzeitig im Laden abhaken. Sortiert nach dem Weg durch die gewählte Filiale, lernt die Reihenfolge beim Abhaken, regelmäßig Gekauftes kommt von selbst auf die nächste Liste. Auch: Einkaufszettel, shared grocery list, shopping checklist.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
@@ -17,8 +17,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 header :focus-visible{outline-color:var(--on)}
-.w{max-width:760px;margin:auto;padding-inline:16px}
-header{background:var(--band);color:var(--on);padding:8px 0 0}
+.w{max-width:760px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+header{background:var(--band);color:var(--on);padding:calc(16px + env(safe-area-inset-top)) 0 0}
+/* Seit iOS 26 liegt am oberen Rand eine Unschärfe. Safari blendet sie aus, wenn dort ein fester, deckender Streifen über die volle Breite liegt (mindestens 10px hoch).
+   Kein apple-mobile-web-app-status-bar-style setzen, damit bleibt sie. */
+#edge{position:fixed;inset:0 0 auto;height:calc(12px + env(safe-area-inset-top));background:#000;z-index:4}
 .top{display:flex;align-items:center;gap:8px;--claude-color:var(--on);--claude-background:transparent}
 #area{width:auto;max-width:46vw;height:36px;min-height:0;margin:0;padding:0 28px 0 13px;border:0;border-radius:22px;font-weight:600;appearance:none;text-overflow:ellipsis;color:var(--on);background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="%23fff" stroke-width="2"/></svg>') right 12px center/10px no-repeat color-mix(in srgb,var(--on) 14%,transparent)}
 #area option{color:#fff;background:#1a1e23}
@@ -74,9 +77,9 @@ fieldset{border:2px solid var(--line);border-radius:14px;margin:14px 0 0;padding
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .finish{margin-top:14px;width:100%}
 #net{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#10274d;font-size:15px}
-#toast{position:fixed;inset:auto 16px 20px;margin:auto;max-width:480px;background:#23282e;color:#fff;border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:12px;min-height:52px;z-index:5}
+#toast{position:fixed;inset:auto 16px calc(20px + env(safe-area-inset-bottom));margin:auto;max-width:480px;background:#23282e;color:#fff;border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:12px;min-height:52px;z-index:5}
 #toast span{flex:1}#toast button{min-height:44px;padding:0 12px;font-weight:800;color:var(--acc)}
-dialog{border:1px solid #333a42;border-radius:20px;background:#0d0f12;color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}
+dialog{border:1px solid #333a42;border-radius:20px;background:#0d0f12;color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px - 2*env(safe-area-inset-top));overflow:auto;padding:20px}
 dialog::backdrop{background:#000b}
 dialog h2{margin:0 0 12px;color:var(--ink)}
 dialog label{display:block;font-weight:600;font-size:15px;margin-top:14px}
@@ -90,6 +93,7 @@ details p{margin:0 0 8px}
 </style>
 </head>
 <body>
+<div id="edge"></div>
 <header><div class="w">
   <div class="top"><select id="area" aria-label="Wo kauft ihr ein?"></select><button id="cfg" aria-label="Name, Orte und Läden ändern"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><span class="count" id="ct" role="status"></span><claude-people></claude-people><claude-share></claude-share></div>
   <div class="bar"><i id="cb"></i></div>

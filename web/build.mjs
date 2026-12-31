@@ -6,7 +6,6 @@ const r = (a, b) => { const n = h.replace(a, () => b); if (n === h) throw Error(
 r(/<meta name="claude:search"[^>]*>\n/, `<meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Einkaufsliste">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
